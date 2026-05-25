@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm mt-5">
+            <div class="card-body p-4">
+                <h3 class="card-title text-center mb-4">{{ _('Giris Yap') }}</h3>
+                <form action="" method="post" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.login_id.label(class="form-label") }}
+                        {{ form.login_id(class="form-control" + (" is-invalid" if form.login_id.errors else "")) }}
+                        {% for error in form.login_id.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+                        {% for error in form.password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check">
+                            {{ form.remember_me(class="form-check-input") }}
+                            {{ form.remember_me.label(class="form-check-label") }}
+                        </div>
+                        <a href="{{ url_for('auth.reset_password_request') }}" class="text-decoration-none small">{{ _('Sifremi Unuttum') }}</a>
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white py-3">
+                {{ _('Hesabiniz yok mu?') }} <a href="{{ url_for('auth.register') }}" class="text-decoration-none">{{ _('Kayit Olun') }}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

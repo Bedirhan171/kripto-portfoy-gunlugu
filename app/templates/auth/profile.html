@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+
+        <!-- Profile Header Card -->
+        <div class="card mb-4 p-4 text-center" style="border-color: rgba(99,179,237,0.25);">
+            <img src="{{ current_user.avatar_url }}"
+                 alt="avatar"
+                 class="rounded-circle mx-auto d-block mb-3 shadow"
+                 style="width: 110px; height: 110px; object-fit: cover; border: 3px solid #63b3ed;">
+            <h3 class="fw-bold mb-1" style="color: #e2e8f0;">{{ current_user.username }}</h3>
+            <p class="mb-1" style="color: #a0aec0; font-size: 0.9rem;">{{ current_user.email }}</p>
+            <p class="mt-2" style="color: #718096; font-size: 0.85rem;">
+                {{ _('Uye olma tarihi:') }} {{ current_user.created_at.strftime('%d %B %Y') }}
+            </p>
+            {% if current_user.bio %}
+            <hr style="border-color: rgba(255,255,255,0.07);">
+            <p class="mt-2 fst-italic" style="color: #a0aec0;">"{{ current_user.bio }}"</p>
+            {% endif %}
+        </div>
+
+        <!-- Edit Form Card -->
+        <div class="card p-4" style="border-color: rgba(99,179,237,0.1);">
+            <h5 class="fw-bold mb-4" style="color: #63b3ed;">{{ _('Profili Duzenle') }}</h5>
+            <form method="POST" enctype="multipart/form-data" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.bio.label(class="form-label", style="color: #a0aec0;") }}
+                    {{ form.bio(class="form-control bg-dark text-light border-secondary") }}
+                    {% for error in form.bio.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.avatar.label(class="form-label", style="color: #a0aec0;") }}
+                    {{ form.avatar(class="form-control bg-dark text-light border-secondary") }}
+                    <div class="form-text" style="color: #4a5568;">{{ _('JPG, PNG, GIF veya WEBP formatinda (maks. boyut sunucu limitlerine gore)') }}</div>
+                    {% for error in form.avatar.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.starting_balance.label(class="form-label", style="color: #a0aec0;") }}
+                    {{ form.starting_balance(class="form-control bg-dark text-light border-secondary", placeholder="0.00") }}
+                    <div class="form-text" style="color: #4a5568;">{{ _('Kripto disi sermayenizi veya baslangic bakiyenizi girebilirsiniz.') }}</div>
+                    {% for error in form.starting_balance.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.telegram_chat_id.label(class="form-label", style="color: #a0aec0;") }}
+                    {{ form.telegram_chat_id(class="form-control bg-dark text-light border-secondary", placeholder="123456789") }}
+                    <div class="form-text" style="color: #4a5568;">{{ _('Bildirim almak icin Telegram Chat ID girin.') }}</div>
+                    {% for error in form.telegram_chat_id.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class="btn btn-primary px-5") }}
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
