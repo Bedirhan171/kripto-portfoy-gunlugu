@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 h-100" style="min-height: 80vh;">
+    <!-- Left Side: TradingView Chart -->
+    <div class="col-lg-7 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <a href="{{ url_for('main.trades') }}" class="btn btn-sm btn-outline-secondary btn-ripple">&larr; {{ _('Islemlere Don') }}</a>
+            <h5 class="fw-bold mb-0 text-muted font-mono" id="tvSymbolTitle">BTCUSDT</h5>
+        </div>
+        <div class="card glass-card flex-grow-1 p-0 overflow-hidden" style="min-height: 500px; border-radius: 12px; border: 1px solid var(--border-color);">
+            <!-- TradingView Widget BEGIN -->
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div id="tradingview_chart" style="height:calc(100% - 32px);width:100%"></div>
+                <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>
+                <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+                <script type="text/javascript">
+                let tvWidget = new TradingView.widget(
+                {
+                "autosize": true,
+                "symbol": "BINANCE:BTCUSDT",
+                "interval": "60",
+                "timezone": "Etc/UTC",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "enable_publishing": false,
+                "backgroundColor": "rgba(15, 17, 23, 1)",
+                "gridColor": "rgba(255, 255, 255, 0.06)",
+                "hide_top_toolbar": false,
+                "hide_legend": false,
+                "save_image": false,
+                "container_id": "tradingview_chart"
+                }
+                );
+
+                // Update chart when coin is selected
+                document.addEventListener('DOMContentLoaded', function() {
+                    const coinSelect = document.getElementById('coin_id');
+                    if(coinSelect) {
+                        coinSelect.addEventListener('change', function() {
+                            const symbol = this.options[this.selectedIndex].text.split(' - ')[0] + "USDT";
+                            document.getElementById('tvSymbolTitle').innerText = symbol;
+                            tvWidget = new TradingView.widget({
+                                "autosize": true,
+                                "symbol": "BINANCE:" + symbol,
+                                "interval": "60",
+                                "timezone": "Etc/UTC",
+                                "theme": "dark",
+                                "style": "1",
+                                "locale": "en",
+                                "enable_publishing": false,
+                                "backgroundColor": "rgba(15, 17, 23, 1)",
+                                "gridColor": "rgba(255, 255, 255, 0.06)",
+                                "container_id": "tradingview_chart"
+                            });
+                        });
+                    }
+                });
+                </script>
+            </div>
+            <!-- TradingView Widget END -->
+        </div>
+    </div>
+
+    <!-- Right Side: The Trade Form -->
+    <div class="col-lg-5 d-flex flex-column">
+        <div class="card glass-card shadow-sm flex-grow-1 d-flex flex-column" style="border-radius: 12px; border: 1px solid var(--border-color);">
+            <div class="card-header py-3" style="background:transparent; border-bottom: 1px solid var(--border-color);">
+                <h4 class="mb-0 fw-bold" style="color: var(--accent-color);">{{ title }}</h4>
+            </div>
+            <div class="card-body p-4 flex-grow-1 overflow-auto">
+                <form action="" method="post" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.coin_id.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            {{ form.coin_id(class="form-select bg-dark text-light border-secondary" + (" is-invalid" if form.coin_id.errors else "")) }}
+                            {% for error in form.coin_id.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.trade_type.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            {{ form.trade_type(class="form-select bg-dark text-light border-secondary" + (" is-invalid" if form.trade_type.errors else "")) }}
+                            {% for error in form.trade_type.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.leverage.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            {{ form.leverage(class="form-control bg-dark text-light border-secondary" + (" is-invalid" if form.leverage.errors else "")) }}
+                            {% for error in form.leverage.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.entry_price.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark text-light border-secondary">$</span>
+                                {{ form.entry_price(class="form-control bg-dark text-light border-secondary font-mono" + (" is-invalid" if form.entry_price.errors else "")) }}
+                            </div>
+                            {% for error in form.entry_price.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.exit_price.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark text-light border-secondary">$</span>
+                                {{ form.exit_price(class="form-control bg-dark text-light border-secondary font-mono" + (" is-invalid" if form.exit_price.errors else "")) }}
+                            </div>
+                            {% for error in form.exit_price.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.pnl.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark text-light border-secondary">$</span>
+                                {{ form.pnl(class="form-control bg-dark text-light border-secondary font-mono" + (" is-invalid" if form.pnl.errors else "")) }}
+                            </div>
+                            {% for error in form.pnl.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.status.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            {{ form.status(class="form-select bg-dark text-light border-secondary" + (" is-invalid" if form.status.errors else "")) }}
+                            {% for error in form.status.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.feeling.label(class="form-label text-uppercase fw-bold small text-muted", style="letter-spacing:1px;") }}
+                            {{ form.feeling(class="form-select bg-dark text-light border-secondary" + (" is-invalid" if form.feeling.errors else "")) }}
+                            {% for error in form.feeling.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- R/R Calculator widget -->
+                    <div class="mb-4 mt-2">
+                        <div class="card bg-dark border-secondary p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase mb-1" style="letter-spacing:1px; font-size: 0.8rem;">Risk/Ödül (R/R) Oranı</h6>
+                                    <div class="fs-4 fw-bold font-mono" id="rrRatioText">0.00</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small text-muted mb-1">Take Profit / Stop Loss</div>
+                                    <div class="d-flex gap-2">
+                                        <input type="number" id="calcTP" class="form-control form-control-sm bg-dark text-success border-secondary font-mono" placeholder="TP Fiyatı" style="width: 100px;">
+                                        <input type="number" id="calcSL" class="form-control form-control-sm bg-dark text-danger border-secondary font-mono" placeholder="SL Fiyatı" style="width: 100px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            {{ form.notes.label(class="form-label text-uppercase fw-bold small text-muted mb-0", style="letter-spacing:1px;") }}
+                            <button type="button" class="btn btn-sm btn-outline-info btn-ripple" onclick="appendTATemplate()">
+                                &#128221; {{ _('AI Sablonu Ekle') }}
+                            </button>
+                        </div>
+                        {{ form.notes(class="form-control bg-dark text-light border-secondary font-mono" + (" is-invalid" if form.notes.errors else ""), rows="4", id="tradeNotes", style="font-size: 0.9rem;") }}
+                        {% for error in form.notes.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        {{ form.submit(class="btn btn-primary btn-lg btn-ripple py-3 fw-bold", style="letter-spacing: 1px;") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Yapay Zeka Teknik Analiz Şablonu
+    function appendTATemplate() {
+        const notesField = document.getElementById('tradeNotes');
+        const template = `Asset: 
+Trend: 
+RSI/MACD: 
+Support/Resistance: 
+AI Signal/Bias: `;
+        
+        if (notesField.value) {
+            notesField.value += '\n\n' + template;
+        } else {
+            notesField.value = template;
+        }
+        
+        notesField.focus();
+        notesField.scrollTop = notesField.scrollHeight;
+    }
+
+    // Risk/Ödül (R/R) Hesaplayıcı
+    function calculateRR() {
+        const entryStr = document.getElementById('entry_price').value;
+        const tpStr = document.getElementById('calcTP').value;
+        const slStr = document.getElementById('calcSL').value;
+        const typeEl = document.getElementById('trade_type');
+        
+        const entry = parseFloat(entryStr);
+        const tp = parseFloat(tpStr);
+        const sl = parseFloat(slStr);
+        const type = typeEl ? typeEl.value : 'LONG';
+
+        const rrText = document.getElementById('rrRatioText');
+
+        if(isNaN(entry) || isNaN(tp) || isNaN(sl) || entry === 0) {
+            rrText.innerText = "0.00";
+            rrText.className = "fs-4 fw-bold font-mono text-muted";
+            return;
+        }
+
+        let risk = 0;
+        let reward = 0;
+
+        if (type === 'LONG') {
+            risk = entry - sl;
+            reward = tp - entry;
+        } else {
+            risk = sl - entry;
+            reward = entry - tp;
+        }
+
+        if (risk <= 0) {
+            rrText.innerText = "Geçersiz SL";
+            rrText.className = "fs-4 fw-bold font-mono text-warning";
+            return;
+        }
+
+        const rr = (reward / risk).toFixed(2);
+        rrText.innerText = `1 : ${rr}`;
+        
+        if (rr >= 2) {
+            rrText.className = "fs-4 fw-bold font-mono text-success";
+        } else if (rr >= 1) {
+            rrText.className = "fs-4 fw-bold font-mono text-warning";
+        } else {
+            rrText.className = "fs-4 fw-bold font-mono text-danger";
+        }
+    }
+
+    document.getElementById('entry_price').addEventListener('input', calculateRR);
+    document.getElementById('calcTP').addEventListener('input', calculateRR);
+    document.getElementById('calcSL').addEventListener('input', calculateRR);
+    document.getElementById('trade_type').addEventListener('change', calculateRR);
+</script>
+{% endblock %}
+
+{% endblock %}

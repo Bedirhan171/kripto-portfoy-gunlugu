@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0" style="color: var(--accent-color);">&#127942; {{ _('Global Liderlik Tablosu') }}</h4>
+    <a href="{{ url_for('main.index') }}" class="btn btn-sm btn-outline-secondary btn-ripple">&larr; {{ _('Dashboarda Don') }}</a>
+</div>
+
+<div class="card glass-card hover-lift p-4">
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="background-color: transparent;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-color);">
+                    <th scope="col" class="text-muted text-uppercase small" style="width: 10%;"># Rank</th>
+                    <th scope="col" class="text-muted text-uppercase small" style="width: 40%;">Trader</th>
+                    <th scope="col" class="text-muted text-uppercase small text-center" style="width: 15%;">Win Rate</th>
+                    <th scope="col" class="text-muted text-uppercase small text-center" style="width: 15%;">Total Trades</th>
+                    <th scope="col" class="text-muted text-uppercase small text-end" style="width: 20%;">Total PnL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in leaderboard %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td>
+                        {% if loop.index == 1 %}
+                            <span class="fs-4">&#129351;</span>
+                        {% elif loop.index == 2 %}
+                            <span class="fs-4">&#129352;</span>
+                        {% elif loop.index == 3 %}
+                            <span class="fs-4">&#129353;</span>
+                        {% else %}
+                            <span class="text-muted fw-bold ms-2">{{ loop.index }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ user.avatar_url }}" class="rounded-circle" width="40" height="40" alt="Avatar" style="border: 2px solid {% if loop.index == 1 %}#ffd700{% elif loop.index == 2 %}#c0c0c0{% elif loop.index == 3 %}#cd7f32{% else %}var(--border-color){% endif %};">
+                            <div>
+                                <h6 class="mb-0 fw-bold text-white">{{ user.username }}</h6>
+                                {% if current_user.username == user.username %}
+                                    <span class="badge bg-primary text-white" style="font-size: 0.65rem;">Sen</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center font-mono">
+                        <span class="{% if user.win_rate >= 50 %}text-success{% else %}text-warning{% endif %}">
+                            {{ "%.1f"|format(user.win_rate) }}%
+                        </span>
+                    </td>
+                    <td class="text-center font-mono text-white">
+                        {{ user.total_trades }}
+                    </td>
+                    <td class="text-end font-mono fw-bold">
+                        {% if user.total_pnl > 0 %}
+                            <span class="text-success">+${{ "%.2f"|format(user.total_pnl) }}</span>
+                        {% elif user.total_pnl < 0 %}
+                            <span class="text-danger">-${{ "%.2f"|format(user.total_pnl|abs) }}</span>
+                        {% else %}
+                            <span class="text-muted">$0.00</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Henuz hic veri yok.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

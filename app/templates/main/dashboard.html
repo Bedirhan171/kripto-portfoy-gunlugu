@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Summary Cards -->
+<div class="row g-4 mb-4 position-relative" style="z-index: 1;">
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">&#128176; {{ _('Mevcut Kasa (Wallet)') }}</p>
+            <div id="walletValueContainer" data-base-value="{{ wallet_balance }}">
+                <h2 class="fw-bold mb-0 font-mono" style="color: #ffd700;">
+                    <span id="walletCurrencySymbol">$</span><span class="animated-counter-float" id="walletValueText" data-target="{{ wallet_balance }}">0.00</span>
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Toplam Islem') }}</p>
+            <h2 class="fw-bold mb-0 font-mono" style="color: var(--accent-color);">
+                <span class="animated-counter" data-target="{{ total_trades }}">0</span>
+            </h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <p class="text-uppercase fw-bold mb-0" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Toplam PnL') }}</p>
+                <select id="currencySelector" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: 75px; font-size: 0.75rem;" onchange="convertCurrency()">
+                    <option value="USD">USD</option>
+                    <option value="TRY">TRY</option>
+                    <option value="EUR">EUR</option>
+                </select>
+            </div>
+            <div id="pnlValueContainer" data-base-value="{{ total_pnl }}">
+                {% if total_pnl > 0 %}
+                    <h2 class="fw-bold mb-0 font-mono text-gradient-success"><span id="pnlCurrencySymbol">$</span><span class="animated-counter-float" id="pnlValueText" data-target="{{ total_pnl }}">0.00</span></h2>
+                {% elif total_pnl < 0 %}
+                    <h2 class="fw-bold mb-0 font-mono text-gradient-danger">-<span id="pnlCurrencySymbol">$</span><span class="animated-counter-float" id="pnlValueText" data-target="{{ total_pnl|abs }}">0.00</span></h2>
+                {% else %}
+                    <h2 class="fw-bold mb-0 font-mono" style="color:var(--text-color);"><span id="pnlCurrencySymbol">$</span><span id="pnlValueText">0.00</span></h2>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100 d-flex flex-column justify-content-center gap-2">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">Son 7 Islem Basarisi</p>
+            <div class="progress mb-2" style="height: 10px; background-color: var(--border-color);">
+                <div id="winRateBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                <div id="lossRateBar" class="progress-bar bg-danger" role="progressbar" style="width: 0%;"></div>
+            </div>
+            <div class="d-flex justify-content-between small font-mono">
+                <span class="text-success fw-bold" id="winRateText">0% Win</span>
+                <span class="text-danger fw-bold" id="lossRateText">0% Loss</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4 position-relative" style="z-index: 1;">
+    <div class="col-lg-7">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="fw-bold mb-0" style="color:var(--text-muted);">{{ _('Son 7 Kapali Islem — PnL Bar Grafigi') }}</p>
+                <button class="btn btn-sm btn-outline-info btn-ripple" onclick="takePnLScreenshot()" title="Paylasilabilir Gorsel">&#128248; Paylas</button>
+            </div>
+            <div id="chartCaptureArea" class="p-2" style="background-color: var(--bg-color); border-radius: 8px;">
+                <canvas id="pnlBarChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <p class="fw-bold mb-3" style="color:var(--text-muted);">{{ _('Coin Dagilimi') }}</p>
+            <canvas id="coinPieChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Crypto News Row -->
+<div class="row g-4 mb-4 position-relative" style="z-index: 1;">
+    <div class="col-12">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="fw-bold mb-0" style="color:var(--text-muted);"><i class="fa-regular fa-newspaper"></i> {{ _('Kripto Haber Akisi') }}</p>
+            </div>
+            <!-- TradingView Widget BEGIN -->
+            <div class="tradingview-widget-container">
+              <div class="tradingview-widget-container__widget"></div>
+              <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+              {
+              "feedMode": "all_symbols",
+              "isTransparent": true,
+              "displayMode": "regular",
+              "width": "100%",
+              "height": 400,
+              "colorTheme": "dark",
+              "locale": "en"
+            }
+              </script>
+            </div>
+            <!-- TradingView Widget END -->
+        </div>
+    </div>
+</div>
+
+<!-- Recent Trades Table -->
+<div class="card glass-card position-relative" style="z-index: 1;">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center" style="background:transparent; border-bottom: 1px solid var(--border-color);">
+        <span class="fw-bold">{{ _('Son 10 Islem') }}</span>
+        <a href="{{ url_for('main.trades') }}" class="btn btn-sm btn-outline-secondary btn-ripple">{{ _('Tumunu Gor') }}</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-striped">
+                <thead style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; position: sticky; top: 0; background: var(--card-bg); z-index: 5;">
+                    <tr>
+                        <th class="ps-4">{{ _('Tarih') }}</th>
+                        <th>{{ _('Coin') }}</th>
+                        <th>{{ _('Yon') }}</th>
+                        <th>{{ _('Giris') }} / {{ _('Cikis') }}</th>
+                        <th>{{ _('Durum') }}</th>
+                        <th class="text-end pe-4">{{ _('PnL') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="font-mono" style="font-size: 0.95rem;">
+                    {% for trade in trades %}
+                    <tr>
+                        <td class="ps-4 text-muted">{{ trade.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="fw-bold">
+                            <span data-bs-toggle="tooltip" title="Coin: {{ trade.coin.symbol }}">
+                                {{ trade.coin.symbol }}
+                            </span>
+                            <span class="badge bg-secondary ms-1">{{ trade.leverage }}x</span>
+                        </td>
+                        <td>
+                            {% if trade.trade_type == 'LONG' %}
+                                <span class="badge text-bg-success rounded-pill px-2">LONG</span>
+                            {% else %}
+                                <span class="badge text-bg-danger rounded-pill px-2">SHORT</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>In: ${{ "%.4f"|format(trade.entry_price) }}</div>
+                            {% if trade.exit_price %}
+                                <div class="text-muted" style="font-size:0.85em;">Out: ${{ "%.4f"|format(trade.exit_price) }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if trade.status == 'OPEN' %}
+                                <span class="badge border border-warning text-warning rounded-pill px-2">{{ _('ACIK') }}</span>
+                            {% else %}
+                                <span class="badge border border-secondary text-secondary rounded-pill px-2">{{ _('KAPALI') }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4 fw-bold">
+                            {% if trade.status == 'CLOSED' and trade.pnl is not none %}
+                                {% if trade.pnl > 0 %}
+                                    <span class="text-success">+${{ "%.2f"|format(trade.pnl) }}</span>
+                                {% elif trade.pnl < 0 %}
+                                    <span class="text-danger">-${{ "%.2f"|format(trade.pnl|abs) }}</span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">$0.00</span>
+                                {% endif %}
+                            {% else %}
+                                <span style="color:var(--text-muted);">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="mb-3" style="font-size: 3rem; color: var(--border-color);">&#128640;</div>
+                            <p class="fw-bold mb-1" style="color:var(--text-color);">{{ _('Henuz hic islem yok.') }}</p>
+                            <a href="{{ url_for('main.trade_new') }}" class="text-decoration-none">{{ _('Ilk islemi ekle!') }}</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Futures Calculator Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="calculatorOffcanvas" aria-labelledby="calculatorOffcanvasLabel" style="background-color: #161b27; border-left: 1px solid rgba(255,255,255,0.07); color: #e2e8f0; width: 400px;">
+    <div class="offcanvas-header border-bottom" style="border-color: rgba(255,255,255,0.07) !important;">
+        <h5 class="offcanvas-title fw-bold" id="calculatorOffcanvasLabel" style="color: #63b3ed;">&#128290; {{ _('Futures Hesaplayici') }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="mb-3">
+            <label class="form-label text-muted small text-uppercase">{{ _('Pozisyon Yonu') }}</label>
+            <select class="form-select bg-dark text-light border-secondary" id="calcPosition" onchange="calculateFutures()">
+                <option value="LONG">LONG</option>
+                <option value="SHORT">SHORT</option>
+            </select>
+        </div>
+        <div class="row mb-3">
+            <div class="col-6">
+                <label class="form-label text-muted small text-uppercase">{{ _('Giris Fiyati') }} ($)</label>
+                <input type="number" step="any" class="form-control bg-dark text-light border-secondary" id="calcEntry" oninput="calculateFutures()" placeholder="1000">
+            </div>
+            <div class="col-6">
+                <label class="form-label text-muted small text-uppercase">{{ _('Cikis Fiyati') }} ($)</label>
+                <input type="number" step="any" class="form-control bg-dark text-light border-secondary" id="calcExit" oninput="calculateFutures()" placeholder="1100">
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-6">
+                <label class="form-label text-muted small text-uppercase">{{ _('Miktar') }}</label>
+                <input type="number" step="any" class="form-control bg-dark text-light border-secondary" id="calcQuantity" oninput="calculateFutures()" placeholder="1">
+            </div>
+            <div class="col-6">
+                <label class="form-label text-muted small text-uppercase">{{ _('Kaldirac') }} (x)</label>
+                <input type="number" step="1" class="form-control bg-dark text-light border-secondary" id="calcLeverage" oninput="calculateFutures()" value="10">
+            </div>
+        </div>
+
+        <div class="card p-3 mb-3" style="background-color: #0f1117; border-color: rgba(255,255,255,0.05);">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">{{ _('Tahmini PnL') }}:</span>
+                <span class="fw-bold" id="calcResultPnL">—</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">{{ _('ROE') }} %:</span>
+                <span class="fw-bold" id="calcResultROE">—</span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span class="text-muted">{{ _('Tahmini Likidasyon') }}:</span>
+                <span class="fw-bold text-warning" id="calcResultLiq">—</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+    Chart.defaults.color = '#a0aec0';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+
+    // Bar Chart — PnL
+    const pnlData = {{ chart_pnl | safe }};
+    const pnlLabels = {{ chart_labels | safe }};
+    const barColors = pnlData.map(v => v >= 0 ? 'rgba(72,187,120,0.75)' : 'rgba(252,129,74,0.75)');
+    const barBorders = pnlData.map(v => v >= 0 ? '#48bb78' : '#fc8149');
+
+    new Chart(document.getElementById('pnlBarChart'), {
+        type: 'bar',
+        data: {
+            labels: pnlLabels,
+            datasets: [{
+                label: 'PnL',
+                data: pnlData,
+                backgroundColor: barColors,
+                borderColor: barBorders,
+                borderWidth: 1.5,
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+            }
+        }
+    });
+
+    // Pie Chart — Coin distribution
+    const pieLabels = {{ pie_labels | safe }};
+    const pieData = {{ pie_data | safe }};
+    const pieColors = ['#63b3ed','#68d391','#fc8149','#edc83f','#b794f4','#76e4f7','#f6ad55'];
+
+    new Chart(document.getElementById('coinPieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: pieLabels,
+            datasets: [{
+                data: pieData,
+                backgroundColor: pieColors.slice(0, pieLabels.length),
+                borderColor: '#161b27',
+                borderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '60%',
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } }
+            }
+        }
+    });
+
+    // Futures Calculator Logic
+    function calculateFutures() {
+        const position = document.getElementById('calcPosition').value;
+        const entryStr = document.getElementById('calcEntry').value;
+        const exitStr = document.getElementById('calcExit').value;
+        const qtyStr = document.getElementById('calcQuantity').value;
+        const levStr = document.getElementById('calcLeverage').value;
+
+        const resPnL = document.getElementById('calcResultPnL');
+        const resROE = document.getElementById('calcResultROE');
+        const resLiq = document.getElementById('calcResultLiq');
+
+        if (!entryStr || !exitStr || !qtyStr || !levStr) {
+            resPnL.textContent = '—';
+            resPnL.className = 'fw-bold';
+            resROE.textContent = '—';
+            resROE.className = 'fw-bold';
+            resLiq.textContent = '—';
+            return;
+        }
+
+        const entry = parseFloat(entryStr);
+        const exit = parseFloat(exitStr);
+        const qty = parseFloat(qtyStr);
+        const leverage = parseFloat(levStr);
+
+        if (entry <= 0 || qty <= 0 || leverage <= 0) return;
+
+        let initialMargin = (entry * qty) / leverage;
+        let pnl = 0;
+        let liqPrice = 0;
+        const maintenanceMarginRate = 0.005; // 0.5% standard assumption
+
+        if (position === 'LONG') {
+            pnl = (exit - entry) * qty;
+            // liq = entry * (1 - (1/leverage) + maintenanceMarginRate)
+            liqPrice = entry * (1 - (1 / leverage) + maintenanceMarginRate);
+        } else {
+            pnl = (entry - exit) * qty;
+            // liq = entry * (1 + (1/leverage) - maintenanceMarginRate)
+            liqPrice = entry * (1 + (1 / leverage) - maintenanceMarginRate);
+        }
+
+        let roe = (pnl / initialMargin) * 100;
+
+        // Display Formatting
+        resPnL.textContent = pnl >= 0 ? '+' + pnl.toFixed(2) + ' $' : pnl.toFixed(2) + ' $';
+        resPnL.className = pnl >= 0 ? 'fw-bold text-success' : 'fw-bold text-danger';
+
+        resROE.textContent = roe >= 0 ? '+' + roe.toFixed(2) + '%' : roe.toFixed(2) + '%';
+        resROE.className = roe >= 0 ? 'fw-bold text-success' : 'fw-bold text-danger';
+
+        resLiq.textContent = Math.max(0, liqPrice).toFixed(2) + ' $';
+    }
+
+    // Win Rate Calculation from pnlData
+    if (pnlData && pnlData.length > 0) {
+        const wins = pnlData.filter(v => v > 0).length;
+        const totalClosed = pnlData.length;
+        const winPct = (wins / totalClosed) * 100;
+        const lossPct = 100 - winPct;
+
+        document.getElementById('winRateBar').style.width = winPct + '%';
+        document.getElementById('lossRateBar').style.width = lossPct + '%';
+        document.getElementById('winRateText').textContent = Math.round(winPct) + '% Win';
+        document.getElementById('lossRateText').textContent = Math.round(lossPct) + '% Loss';
+    }
+
+    // Animated Counters
+    document.querySelectorAll('.animated-counter').forEach(el => {
+        const target = parseInt(el.getAttribute('data-target'));
+        if(isNaN(target) || target === 0) return;
+        const duration = 1500;
+        const stepTime = Math.abs(Math.floor(duration / target));
+        let curr = 0;
+        const timer = setInterval(() => {
+            curr += 1;
+            el.textContent = curr;
+            if (curr >= target) { el.textContent = target; clearInterval(timer); }
+        }, stepTime);
+    });
+
+    document.querySelectorAll('.animated-counter-float').forEach(el => {
+        const target = parseFloat(el.getAttribute('data-target'));
+        if(isNaN(target) || target === 0) return;
+        const duration = 1500;
+        const frames = 60;
+        const step = target / frames;
+        let curr = 0;
+        let frame = 0;
+        const timer = setInterval(() => {
+            curr += step;
+            frame++;
+            el.textContent = curr.toFixed(2);
+            if (frame >= frames) { el.textContent = target.toFixed(2); clearInterval(timer); }
+        }, duration / frames);
+    });
+
+    // Tooltips Init
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+
+    // PnL Screenshot
+    function takePnLScreenshot() {
+        const captureArea = document.getElementById('chartCaptureArea');
+        html2canvas(captureArea, { backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-color') }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'PnL_Chart.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+
+    // Currency Converter
+    async function convertCurrency() {
+        const selector = document.getElementById('currencySelector');
+        const targetCurrency = selector.value;
+        const container = document.getElementById('pnlValueContainer');
+        const valText = document.getElementById('pnlValueText');
+        const sym = document.getElementById('pnlCurrencySymbol');
+        
+        let baseValue = parseFloat(container.getAttribute('data-base-value')) || 0;
+        
+        if (targetCurrency === 'USD') {
+            sym.innerText = '$';
+            valText.innerText = Math.abs(baseValue).toFixed(2);
+            return;
+        }
+
+        try {
+            // Using a free public API for exchange rates
+            const response = await fetch(`https://api.exchangerate-api.com/v4/latest/USD`);
+            const data = await response.json();
+            const rate = data.rates[targetCurrency];
+            
+            if (rate) {
+                const converted = Math.abs(baseValue) * rate;
+                if (targetCurrency === 'TRY') sym.innerText = '₺';
+                else if (targetCurrency === 'EUR') sym.innerText = '€';
+                
+                valText.innerText = converted.toFixed(2);
+            }
+        } catch (error) {
+            console.error("Error fetching exchange rates:", error);
+            // Fallback to static rates if API fails
+            const staticRates = {'TRY': 33.0, 'EUR': 0.92};
+            if(staticRates[targetCurrency]) {
+                const converted = Math.abs(baseValue) * staticRates[targetCurrency];
+                if (targetCurrency === 'TRY') sym.innerText = '₺';
+                else if (targetCurrency === 'EUR') sym.innerText = '€';
+                valText.innerText = converted.toFixed(2);
+            }
+        }
+    }
+
+</script>
+{% endblock %}

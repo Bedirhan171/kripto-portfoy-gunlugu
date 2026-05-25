@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Header + Search Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 position-relative" style="z-index: 1;">
+    <h4 class="fw-bold mb-0" style="color: var(--accent-color);">{{ _('Islemlerim') }}</h4>
+    <div class="d-flex gap-2">
+        <form method="GET" action="{{ url_for('main.trades') }}" class="d-flex gap-2">
+            <input
+                type="text"
+                name="q"
+                value="{{ q }}"
+                class="form-control form-control-sm"
+                placeholder="{{ _('Coin veya not ara... (ornek: BTC)') }}"
+                style="min-width: 220px; background: rgba(0,0,0,0.2); border-color: var(--border-color); color: var(--text-color);"
+            >
+            <button type="submit" class="btn btn-sm btn-outline-secondary px-3 btn-ripple">{{ _('Ara') }}</button>
+            {% if q %}
+            <a href="{{ url_for('main.trades') }}" class="btn btn-sm btn-outline-danger px-3 btn-ripple">{{ _('Temizle') }}</a>
+            {% endif %}
+        </form>
+        <a href="{{ url_for('main.export_csv') }}" class="btn btn-sm btn-outline-success px-3 btn-ripple" title="CSV İndir">
+            <i class="fa-solid fa-file-csv"></i> CSV İndir
+        </a>
+        <a href="{{ url_for('main.trade_new') }}" class="btn btn-sm btn-primary px-3 btn-ripple">+ {{ _('Yeni Islem') }}</a>
+    </div>
+</div>
+
+{% if q %}
+<p class="mb-3" style="color: #a0aec0; font-size: 0.85rem;">
+    "<strong style="color:#63b3ed;">{{ q }}</strong>" {{ _('icin') }} {{ pagination.total }} {{ _('sonuc bulundu.') }}
+</p>
+{% endif %}
+
+{% if pagination.items %}
+<div class="card glass-card position-relative" style="z-index: 1;">
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead style="color:var(--text-muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; position: sticky; top: 0; background: var(--card-bg); z-index: 5;">
+                    <tr>
+                        <th class="ps-4 py-3">{{ _('Tarih') }}</th>
+                        <th>{{ _('Coin') }}</th>
+                        <th>{{ _('Yon') }}</th>
+                        <th>{{ _('Giris Fiyati') }}</th>
+                        <th>{{ _('Durum') }}</th>
+                        <th class="text-end">{{ _('PnL') }}</th>
+                        <th class="text-center pe-4">{{ _('Islem') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="font-mono" style="font-size: 0.95rem;">
+                    {% for trade in pagination.items %}
+                    <tr>
+                        <td class="ps-4 py-3 text-muted" style="font-size:0.85rem;">{{ trade.created_at.strftime('%d %b %Y') }}</td>
+                        <td class="fw-bold">
+                            <span data-bs-toggle="tooltip" title="Coin: {{ trade.coin.symbol }}">
+                                {{ trade.coin.symbol }}
+                            </span>
+                            <span class="badge bg-secondary ms-1">{{ trade.leverage }}x</span>
+                        </td>
+                        <td>
+                            {% if trade.trade_type == 'LONG' %}
+                                <span class="badge text-bg-success rounded-pill px-2">LONG</span>
+                            {% else %}
+                                <span class="badge text-bg-danger rounded-pill px-2">SHORT</span>
+                            {% endif %}
+                        </td>
+                        <td>${{ "%.4f"|format(trade.entry_price) }}</td>
+                        <td>
+                            {% if trade.status == 'OPEN' %}
+                                <span class="badge border border-warning text-warning rounded-pill px-2">{{ _('ACIK') }}</span>
+                            {% else %}
+                                <span class="badge border border-secondary text-secondary rounded-pill px-2">{{ _('KAPALI') }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end fw-bold">
+                            {% if trade.status == 'CLOSED' and trade.pnl is not none %}
+                                {% if trade.pnl > 0 %}
+                                    <span class="text-success">+${{ "%.2f"|format(trade.pnl) }}</span>
+                                {% elif trade.pnl < 0 %}
+                                    <span class="text-danger">-${{ "%.2f"|format(trade.pnl|abs) }}</span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">$0.00</span>
+                                {% endif %}
+                            {% else %}
+                                <span style="color:var(--text-muted);">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center pe-4">
+                            <a href="{{ url_for('main.trade_detail', id=trade.id) }}" class="btn btn-sm btn-outline-info btn-ripple">{{ _('Detay') }}</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.trades', page=pagination.prev_num, q=q) }}">{{ _('Onceki') }}</a>
+        </li>
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if pagination.page == page_num %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.trades', page=page_num, q=q) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.trades', page=pagination.next_num, q=q) }}">{{ _('Sonraki') }}</a>
+        </li>
+    </ul>
+</nav>
+
+{% else %}
+<div class="card glass-card text-center p-5 mt-4">
+    <div class="mb-4" style="font-size: 5rem; color: var(--border-color);">&#128640;</div>
+    {% if q %}
+        <h5 class="mb-2" style="color:var(--text-muted);">"{{ q }}" {{ _('icin esleyen islem bulunamadi.') }}</h5>
+        <a href="{{ url_for('main.trades') }}" class="btn btn-sm btn-outline-secondary mt-3 btn-ripple">{{ _('Tum Islemlere Don') }}</a>
+    {% else %}
+        <h5 class="mb-2" style="color:var(--text-muted);">{{ _('Henuz hic isleminiz yok.') }}</h5>
+        <a href="{{ url_for('main.trade_new') }}" class="btn btn-primary mt-3 btn-ripple">{{ _('Ilk Islemi Ekle') }}</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Tooltips Init
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+</script>
+{% endblock %}

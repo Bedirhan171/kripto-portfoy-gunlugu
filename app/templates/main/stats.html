@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0" style="color: var(--accent-color);">&#128202; {{ _('Istatistikler & Win Rate') }}</h4>
+    <a href="{{ url_for('main.index') }}" class="btn btn-sm btn-outline-secondary btn-ripple">&larr; {{ _('Dashboarda Don') }}</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Genel PnL -->
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100 d-flex flex-column justify-content-center text-center">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Toplam PnL') }}</p>
+            <h2 class="fw-bold mb-0 font-mono {% if stats.total_pnl > 0 %}text-gradient-success{% elif stats.total_pnl < 0 %}text-gradient-danger{% endif %}">
+                {% if stats.total_pnl > 0 %}+{% endif %}${{ "%.2f"|format(stats.total_pnl) }}
+            </h2>
+        </div>
+    </div>
+    <!-- Toplam İşlem -->
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100 d-flex flex-column justify-content-center text-center">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Toplam Islem') }}</p>
+            <h2 class="fw-bold mb-0 font-mono text-white">{{ stats.total_trades }}</h2>
+        </div>
+    </div>
+    <!-- En İyi Coin -->
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100 d-flex flex-column justify-content-center text-center">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('En Iyi Coin') }}</p>
+            <h2 class="fw-bold mb-0 font-mono text-success">{{ stats.best_coin }}</h2>
+        </div>
+    </div>
+    <!-- En Kötü Coin -->
+    <div class="col-md-3">
+        <div class="card glass-card hover-lift p-4 h-100 d-flex flex-column justify-content-center text-center">
+            <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('En Kotu Coin') }}</p>
+            <h2 class="fw-bold mb-0 font-mono text-danger">{{ stats.worst_coin }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Win Rate Doughnut -->
+    <div class="col-md-4">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <h6 class="fw-bold mb-3 text-center" style="color:var(--text-muted);">{{ _('Genel Win Rate') }}</h6>
+            <div class="position-relative mx-auto" style="width: 200px; height: 200px;">
+                <canvas id="winRateChart"></canvas>
+                <div class="position-absolute top-50 start-50 translate-middle text-center">
+                    <span class="fs-3 fw-bold font-mono text-white">{{ "%.1f"|format(stats.win_rate) }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Long vs Short Win Rate -->
+    <div class="col-md-8">
+        <div class="card glass-card hover-lift p-4 h-100">
+            <h6 class="fw-bold mb-4" style="color:var(--text-muted);">{{ _('Long vs Short Performansi') }}</h6>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-success fw-bold">LONG Win Rate</span>
+                    <span class="font-mono text-white">{{ "%.1f"|format(stats.long_win_rate) }}%</span>
+                </div>
+                <div class="progress" style="height: 12px; background-color: var(--border-color);">
+                    <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ stats.long_win_rate }}%;"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-danger fw-bold">SHORT Win Rate</span>
+                    <span class="font-mono text-white">{{ "%.1f"|format(stats.short_win_rate) }}%</span>
+                </div>
+                <div class="progress" style="height: 12px; background-color: var(--border-color);">
+                    <div class="progress-bar bg-danger progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ stats.short_win_rate }}%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Coin Bazlı Kâr/Zarar Grafiği -->
+    <div class="col-12">
+        <div class="card glass-card hover-lift p-4">
+            <h6 class="fw-bold mb-3" style="color:var(--text-muted);">{{ _('Coin Bazli Kar/Zarar Dagitimi') }}</h6>
+            <div style="height: 300px;">
+                <canvas id="coinPnlChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Win Rate Doughnut
+    const winRateCtx = document.getElementById('winRateChart').getContext('2d');
+    new Chart(winRateCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Win', 'Loss/Break-even'],
+            datasets: [{
+                data: [{{ stats.win_rate }}, {{ 100 - stats.win_rate }}],
+                backgroundColor: ['#48bb78', '#f56565'],
+                borderWidth: 0,
+                cutout: '75%'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) { return context.label + ': ' + context.parsed.toFixed(1) + '%'; }
+                    }
+                }
+            }
+        }
+    });
+
+    // Coin PnL Bar Chart
+    const coinPnlCtx = document.getElementById('coinPnlChart').getContext('2d');
+    const coinData = {{ stats.coin_data | tojson }};
+    const coinColors = coinData.map(val => val >= 0 ? 'rgba(72, 187, 120, 0.6)' : 'rgba(245, 101, 101, 0.6)');
+    const coinBorders = coinData.map(val => val >= 0 ? 'rgba(72, 187, 120, 1)' : 'rgba(245, 101, 101, 1)');
+
+    new Chart(coinPnlCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ stats.coin_labels | tojson | safe }},
+            datasets: [{
+                label: 'Toplam PnL ($)',
+                data: coinData,
+                backgroundColor: coinColors,
+                borderColor: coinBorders,
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#a0aec0' } },
+                x: { grid: { display: false }, ticks: { color: '#a0aec0' } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}

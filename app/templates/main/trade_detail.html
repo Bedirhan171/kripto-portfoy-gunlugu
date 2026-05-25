@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('main.trades') }}" class="btn btn-sm btn-outline-secondary btn-ripple">&larr; {{ _('Islemlere Don') }}</a>
+</div>
+
+<div class="card glass-card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center py-3" style="background:transparent; border-bottom: 1px solid var(--border-color);">
+        <h4 class="mb-0 fw-bold" style="color: var(--accent-color);">
+            {{ trade.coin.symbol }}
+            <span class="fs-6 fw-normal text-muted ms-2">{{ trade.coin.name }}</span>
+        </h4>
+        <div class="d-flex gap-2">
+            {% if trade.trade_type == 'LONG' %}
+                <span class="badge text-bg-success rounded-pill px-3 fs-6">LONG</span>
+            {% else %}
+                <span class="badge text-bg-danger rounded-pill px-3 fs-6">SHORT</span>
+            {% endif %}
+            
+            {% if trade.status == 'OPEN' %}
+                <span class="badge border border-warning text-warning rounded-pill px-3 fs-6">{{ _('ACIK') }}</span>
+            {% else %}
+                <span class="badge border border-secondary text-secondary rounded-pill px-3 fs-6">{{ _('KAPALI') }}</span>
+            {% endif %}
+
+            {% if trade.feeling == 'FOMO' or trade.feeling == 'PANIC' or trade.feeling == 'GREED' %}
+                <span class="badge border border-danger text-danger rounded-pill px-3 fs-6" title="Psikoloji"><i class="fa-solid fa-brain"></i> {{ trade.feeling }}</span>
+            {% elif trade.feeling == 'CONFIDENT' %}
+                <span class="badge border border-success text-success rounded-pill px-3 fs-6" title="Psikoloji"><i class="fa-solid fa-brain"></i> {{ trade.feeling }}</span>
+            {% else %}
+                <span class="badge border border-info text-info rounded-pill px-3 fs-6" title="Psikoloji"><i class="fa-solid fa-brain"></i> {{ trade.feeling }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-3">
+                <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Kaldirac') }}</p>
+                <h5 class="font-mono text-white">{{ trade.leverage }}x</h5>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Giris Fiyati') }}</p>
+                <h5 class="font-mono text-white">${{ "%.4f"|format(trade.entry_price) }}</h5>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Cikis Fiyati') }}</p>
+                <h5 class="font-mono text-white">{% if trade.exit_price %}${{ "%.4f"|format(trade.exit_price) }}{% else %}—{% endif %}</h5>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Kar/Zarar (PnL)') }}</p>
+                <h5 class="font-mono fw-bold">
+                    {% if trade.pnl %}
+                        {% if trade.pnl > 0 %}
+                            <span class="text-success">+${{ "%.2f"|format(trade.pnl) }}</span>
+                        {% elif trade.pnl < 0 %}
+                            <span class="text-danger">-${{ "%.2f"|format(trade.pnl|abs) }}</span>
+                        {% else %}
+                            <span style="color:var(--text-muted);">$0.00</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="color:var(--text-muted);">—</span>
+                    {% endif %}
+                </h5>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <p class="text-uppercase fw-bold mb-1" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Olusturulma Tarihi') }}</p>
+                <p class="font-mono text-white mb-0">{{ trade.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </div>
+        </div>
+        
+        {% if trade.notes %}
+        <div class="mb-4">
+            <p class="text-uppercase fw-bold mb-2" style="color:var(--text-muted); font-size: 0.75rem; letter-spacing:1px;">{{ _('Teknik Analiz / Notlar') }}</p>
+            <div class="p-3 rounded" style="background-color: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); font-family: 'Roboto Mono', monospace; font-size: 0.9rem; white-space: pre-wrap;">{{ trade.notes|safe }}</div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3" style="border-top: 1px solid var(--border-color);">
+            <button class="btn btn-outline-warning btn-ripple" onclick="generateAIPrompt()">&#129302; {{ _('AI Prompt Uret') }}</button>
+            <a href="{{ url_for('main.trade_edit', id=trade.id) }}" class="btn btn-outline-info btn-ripple">{{ _('Duzenle') }}</a>
+            <button type="button" class="btn btn-outline-danger btn-ripple" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                {{ _('Sil') }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Silme Onayi Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background-color: var(--card-bg); border: 1px solid var(--border-color);">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title text-danger fw-bold" id="deleteModalLabel">&#9888; {{ _('Islemi Sil') }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="color: var(--text-color);">
+        {{ _('Bu islemi gercekten silmek istediginize emin misiniz? Bu islem geri alinamaz.') }}
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-ripple" data-bs-dismiss="modal">{{ _('Iptal') }}</button>
+        <form action="{{ url_for('main.trade_delete', id=trade.id) }}" method="POST">
+            {{ delete_form.hidden_tag() }}
+            <button type="submit" class="btn btn-danger btn-ripple">{{ _('Evet, Sil') }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function generateAIPrompt() {
+        const prompt = `Lütfen benim için şu kripto para işlemini analiz et ve gelecekte nasıl daha iyi olabileceğime dair profesyonel geri bildirim ver:
+
+Coin: {{ trade.coin.symbol }}
+İşlem Tipi: {{ trade.trade_type }}
+Kaldıraç: {{ trade.leverage }}x
+Giriş Fiyatı: ${{ trade.entry_price }}
+Çıkış Fiyatı: {% if trade.exit_price %}${{ trade.exit_price }}{% else %}Açık İşlem{% endif %}
+PnL: {% if trade.pnl %}${{ trade.pnl }}{% else %}Açık{% endif %}
+İşleme Girerkenki Duygu Durumum: {{ trade.feeling }}
+Ek Notlarım: {{ trade.notes|striptags if trade.notes else 'Yok' }}
+
+Sence bu işlemde risk yönetimi açısından yaptığım doğru veya yanlış şeyler neler? Bir sonraki işlemde nelere dikkat etmeliyim?`;
+        
+        navigator.clipboard.writeText(prompt).then(() => {
+            alert('AI Prompt panoya kopyalandı! Şimdi ChatGPT veya Claude\'a yapıştırabilirsiniz.');
+        }).catch(err => {
+            console.error('Panoya kopyalanamadı: ', err);
+        });
+    }
+</script>
+{% endblock %}
