@@ -1,0 +1,267 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2024-05-25 10:00+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.14.0\n"
+
+msgid "Tebrikler, basariyla kayit oldunuz! Simdi giris yapabilirsiniz."
+msgstr "Congratulations, you have successfully registered! You can now log in."
+
+msgid "Hata olustu: "
+msgstr "An error occurred: "
+
+msgid "Kayit Ol"
+msgstr "Sign Up"
+
+msgid "Gecersiz kullanici adi veya sifre."
+msgstr "Invalid username or password."
+
+msgid "Giris Hatasi: "
+msgstr "Login Error: "
+
+msgid "Giris Yap"
+msgstr "Log In"
+
+msgid "Basariyla cikis yaptiniz."
+msgstr "You have successfully logged out."
+
+msgid "Profiliniz basariyla guncellendi."
+msgstr "Your profile has been successfully updated."
+
+msgid "Profilim"
+msgstr "My Profile"
+
+msgid "Sifre sifirlama baglantisi e-posta adresinize gonderildi (Console'u kontrol edin)."
+msgstr "A password reset link has been sent to your email (Check Console)."
+
+msgid "Sifremi Unuttum"
+msgstr "Forgot Password"
+
+msgid "Sifreniz basariyla guncellendi. Simdi giris yapabilirsiniz."
+msgstr "Your password has been successfully updated. You can now log in."
+
+msgid "Sifreyi Sifirla"
+msgstr "Reset Password"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Hosgeldiniz"
+msgstr "Welcome"
+
+msgid "Islemlerim"
+msgstr "My Trades"
+
+msgid "Islem Detayi"
+msgstr "Trade Details"
+
+msgid "Islem basariyla eklendi."
+msgstr "Trade successfully added."
+
+msgid "Yeni Islem Ekle"
+msgstr "Add New Trade"
+
+msgid "Islem basariyla guncellendi."
+msgstr "Trade successfully updated."
+
+msgid "Islemi Duzenle"
+msgstr "Edit Trade"
+
+msgid "Islem silindi."
+msgstr "Trade deleted."
+
+msgid "Sayfa Bulunamadi"
+msgstr "Page Not Found"
+
+msgid "Sunucu Hatasi"
+msgstr "Server Error"
+
+msgid "Cikis Yap"
+msgstr "Log Out"
+
+msgid "Son 10 Islem"
+msgstr "Last 10 Trades"
+
+msgid "Tumunu Gor"
+msgstr "View All"
+
+msgid "Tarih"
+msgstr "Date"
+
+msgid "Coin"
+msgstr "Coin"
+
+msgid "Yon"
+msgstr "Direction"
+
+msgid "Giris"
+msgstr "Entry"
+
+msgid "Cikis"
+msgstr "Exit"
+
+msgid "Durum"
+msgstr "Status"
+
+msgid "PnL"
+msgstr "PnL"
+
+msgid "ACIK"
+msgstr "OPEN"
+
+msgid "KAPALI"
+msgstr "CLOSED"
+
+msgid "Henuz hic islem yok."
+msgstr "No trades yet."
+
+msgid "Ilk islemi ekle!"
+msgstr "Add your first trade!"
+
+msgid "Kripto Portfoy &amp; Islem Gunlugu"
+msgstr "Crypto Portfolio &amp; Trading Journal"
+
+msgid "Kripto para islemlerinizi profesyonelce takip edin. Kar/Zarar durumunuzu analiz edin, islem gecmisinizi guvenle saklayin ve portfoyunuzu buyutun."
+msgstr "Track your cryptocurrency trades professionally. Analyze your PnL, store your trade history securely, and grow your portfolio."
+
+msgid "Hemen Basla"
+msgstr "Start Now"
+
+msgid "Kar/Zarar Takibi"
+msgstr "PnL Tracking"
+
+msgid "Tum islemlerinizin PnL durumunu otomatik hesaplayin. Uzun ve kisa pozisyonlarinizdaki net gidisati tek ekranda gorun."
+msgstr "Automatically calculate the PnL of all your trades. View the net progress of your long and short positions on a single screen."
+
+msgid "Guvenlik"
+msgstr "Security"
+
+msgid "Kullanici bazli veri yalitimi sayesinde islemleriniz sadece size aittir. Sifreleriniz guvenli sekilde hashlenerek saklanir."
+msgstr "Thanks to user-based data isolation, your trades belong only to you. Your passwords are securely hashed and stored."
+
+msgid "Gorsellestirme"
+msgstr "Visualization"
+
+msgid "Chart.js ile desteklenen grafikler sayesinde islem performansinizi ve coin dagilimini anlık olarak analiz edin."
+msgstr "Analyze your trading performance and coin distribution instantly with charts powered by Chart.js."
+
+msgid "Coin veya not ara... (ornek: BTC)"
+msgstr "Search coin or note... (e.g., BTC)"
+
+msgid "Ara"
+msgstr "Search"
+
+msgid "Temizle"
+msgstr "Clear"
+
+msgid "Yeni Islem"
+msgstr "New Trade"
+
+msgid "icin"
+msgstr "for"
+
+msgid "sonuc bulundu."
+msgstr "results found."
+
+msgid "Kaldirac"
+msgstr "Leverage"
+
+msgid "Giris Fiyati"
+msgstr "Entry Price"
+
+msgid "Islem"
+msgstr "Action"
+
+msgid "Detay"
+msgstr "Detail"
+
+msgid "Onceki"
+msgstr "Previous"
+
+msgid "Sonraki"
+msgstr "Next"
+
+msgid "icin esleyen islem bulunamadi."
+msgstr "no matching trades found for"
+
+msgid "Tum Islemlere Don"
+msgstr "Back to All Trades"
+
+msgid "Henuz hic isleminiz yok."
+msgstr "You don't have any trades yet."
+
+msgid "Ilk Islemi Ekle"
+msgstr "Add First Trade"
+
+msgid "Islemlere Don"
+msgstr "Back to Trades"
+
+msgid "Islem ile ilgili stratejinizi veya teknik analiz notlarinizi buraya yazabilirsiniz."
+msgstr "You can write your strategy or technical analysis notes regarding the trade here."
+
+msgid "Hesabiniz yok mu?"
+msgstr "Don't have an account?"
+
+msgid "Kayit Olun"
+msgstr "Sign Up"
+
+msgid "Zaten hesabiniz var mi?"
+msgstr "Already have an account?"
+
+msgid "Giris Yapin"
+msgstr "Log In"
+
+msgid "Uye olma tarihi:"
+msgstr "Member since:"
+
+msgid "Profili Duzenle"
+msgstr "Edit Profile"
+
+msgid "JPG, PNG, GIF veya WEBP formatinda (maks. boyut sunucu limitlerine gore)"
+msgstr "In JPG, PNG, GIF, or WEBP format (max size according to server limits)"
+
+msgid "Yeni Sifre Belirle"
+msgstr "Set New Password"
+
+msgid "Lutfen guvenli yeni bir sifre girin."
+msgstr "Please enter a secure new password."
+
+msgid "E-posta adresinizi girin, size sifrenizi sifirlamaniz icin bir baglanti gonderelim."
+msgstr "Enter your email address, and we will send you a link to reset your password."
+
+msgid "Iptal"
+msgstr "Cancel"
+
+msgid "Son 7 Kapali Islem — PnL Bar Grafigi"
+msgstr "Last 7 Closed Trades — PnL Bar Chart"
+
+msgid "Coin Dagilimi"
+msgstr "Coin Distribution"
+
+msgid "Futures Hesaplayici"
+msgstr "Futures Calculator"
+
+msgid "Pozisyon Yonu"
+msgstr "Position Direction"
+
+msgid "Miktar"
+msgstr "Quantity"
+
+msgid "Tahmini PnL"
+msgstr "Estimated PnL"
+
+msgid "ROE"
+msgstr "ROE"
+
+msgid "Tahmini Likidasyon"
+msgstr "Est. Liquidation"
+
+msgid "AI Teknik Analiz Sablonu Ekle"
+msgstr "Add AI Technical Analysis Template"

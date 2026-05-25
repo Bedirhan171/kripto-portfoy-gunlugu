@@ -1,0 +1,267 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2024-05-25 10:00+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.14.0\n"
+
+msgid "Tebrikler, basariyla kayit oldunuz! Simdi giris yapabilirsiniz."
+msgstr "Tebrikler, başarıyla kayıt oldunuz! Şimdi giriş yapabilirsiniz."
+
+msgid "Hata olustu: "
+msgstr "Hata oluştu: "
+
+msgid "Kayit Ol"
+msgstr "Kayıt Ol"
+
+msgid "Gecersiz kullanici adi veya sifre."
+msgstr "Geçersiz kullanıcı adı veya şifre."
+
+msgid "Giris Hatasi: "
+msgstr "Giriş Hatası: "
+
+msgid "Giris Yap"
+msgstr "Giriş Yap"
+
+msgid "Basariyla cikis yaptiniz."
+msgstr "Başarıyla çıkış yaptınız."
+
+msgid "Profiliniz basariyla guncellendi."
+msgstr "Profiliniz başarıyla güncellendi."
+
+msgid "Profilim"
+msgstr "Profilim"
+
+msgid "Sifre sifirlama baglantisi e-posta adresinize gonderildi (Console'u kontrol edin)."
+msgstr "Şifre sıfırlama bağlantısı e-posta adresininze gönderildi (Konsolu kontrol edin)."
+
+msgid "Sifremi Unuttum"
+msgstr "Şifremi Unuttum"
+
+msgid "Sifreniz basariyla guncellendi. Simdi giris yapabilirsiniz."
+msgstr "Şifreniz başarıyla güncellendi. Şimdi giriş yapabilirsiniz."
+
+msgid "Sifreyi Sifirla"
+msgstr "Şifreyi Sıfırla"
+
+msgid "Dashboard"
+msgstr "Gösterge Paneli"
+
+msgid "Hosgeldiniz"
+msgstr "Hoş Geldiniz"
+
+msgid "Islemlerim"
+msgstr "İşlemlerim"
+
+msgid "Islem Detayi"
+msgstr "İşlem Detayı"
+
+msgid "Islem basariyla eklendi."
+msgstr "İşlem başarıyla eklendi."
+
+msgid "Yeni Islem Ekle"
+msgstr "Yeni İşlem Ekle"
+
+msgid "Islem basariyla guncellendi."
+msgstr "İşlem başarıyla güncellendi."
+
+msgid "Islemi Duzenle"
+msgstr "İşlemi Düzenle"
+
+msgid "Islem silindi."
+msgstr "İşlem silindi."
+
+msgid "Sayfa Bulunamadi"
+msgstr "Sayfa Bulunamadı"
+
+msgid "Sunucu Hatasi"
+msgstr "Sunucu Hatası"
+
+msgid "Cikis Yap"
+msgstr "Çıkış Yap"
+
+msgid "Son 10 Islem"
+msgstr "Son 10 İşlem"
+
+msgid "Tumunu Gor"
+msgstr "Tümünü Gör"
+
+msgid "Tarih"
+msgstr "Tarih"
+
+msgid "Coin"
+msgstr "Kripto"
+
+msgid "Yon"
+msgstr "Yön"
+
+msgid "Giris"
+msgstr "Giriş"
+
+msgid "Cikis"
+msgstr "Çıkış"
+
+msgid "Durum"
+msgstr "Durum"
+
+msgid "PnL"
+msgstr "K/Z (PnL)"
+
+msgid "ACIK"
+msgstr "AÇIK"
+
+msgid "KAPALI"
+msgstr "KAPALI"
+
+msgid "Henuz hic islem yok."
+msgstr "Henüz hiç işlem yok."
+
+msgid "Ilk islemi ekle!"
+msgstr "İlk işlemi ekle!"
+
+msgid "Kripto Portfoy &amp; Islem Gunlugu"
+msgstr "Kripto Portföy &amp; İşlem Günlüğü"
+
+msgid "Kripto para islemlerinizi profesyonelce takip edin. Kar/Zarar durumunuzu analiz edin, islem gecmisinizi guvenle saklayin ve portfoyunuzu buyutun."
+msgstr "Kripto para işlemlerinizi profesyonelce takip edin. Kâr/Zarar durumunuzu analiz edin, işlem geçmişinizi güvenle saklayın ve portföyünüzü büyütün."
+
+msgid "Hemen Basla"
+msgstr "Hemen Başla"
+
+msgid "Kar/Zarar Takibi"
+msgstr "Kâr/Zarar Takibi"
+
+msgid "Tum islemlerinizin PnL durumunu otomatik hesaplayin. Uzun ve kisa pozisyonlarinizdaki net gidisati tek ekranda gorun."
+msgstr "Tüm işlemlerinizin PnL durumunu otomatik hesaplayın. Uzun ve kısa pozisyonlarınızdaki net gidişatı tek ekranda görün."
+
+msgid "Guvenlik"
+msgstr "Güvenlik"
+
+msgid "Kullanici bazli veri yalitimi sayesinde islemleriniz sadece size aittir. Sifreleriniz guvenli sekilde hashlenerek saklanir."
+msgstr "Kullanıcı bazlı veri yalıtımı sayesinde işlemleriniz sadece size aittir. Şifreleriniz güvenli şekilde hashlenerek saklanır."
+
+msgid "Gorsellestirme"
+msgstr "Görselleştirme"
+
+msgid "Chart.js ile desteklenen grafikler sayesinde islem performansinizi ve coin dagilimini anlık olarak analiz edin."
+msgstr "Chart.js ile desteklenen grafikler sayesinde işlem performansınızı ve kripto dağılımını anlık olarak analiz edin."
+
+msgid "Coin veya not ara... (ornek: BTC)"
+msgstr "Kripto veya not ara... (örnek: BTC)"
+
+msgid "Ara"
+msgstr "Ara"
+
+msgid "Temizle"
+msgstr "Temizle"
+
+msgid "Yeni Islem"
+msgstr "Yeni İşlem"
+
+msgid "icin"
+msgstr "için"
+
+msgid "sonuc bulundu."
+msgstr "sonuç bulundu."
+
+msgid "Kaldirac"
+msgstr "Kaldıraç"
+
+msgid "Giris Fiyati"
+msgstr "Giriş Fiyatı"
+
+msgid "Islem"
+msgstr "İşlem"
+
+msgid "Detay"
+msgstr "Detay"
+
+msgid "Onceki"
+msgstr "Önceki"
+
+msgid "Sonraki"
+msgstr "Sonraki"
+
+msgid "icin esleyen islem bulunamadi."
+msgstr "için eşleşen işlem bulunamadı."
+
+msgid "Tum Islemlere Don"
+msgstr "Tüm İşlemlere Dön"
+
+msgid "Henuz hic isleminiz yok."
+msgstr "Henüz hiç işleminiz yok."
+
+msgid "Ilk Islemi Ekle"
+msgstr "İlk İşlemi Ekle"
+
+msgid "Islemlere Don"
+msgstr "İşlemlere Dön"
+
+msgid "Islem ile ilgili stratejinizi veya teknik analiz notlarinizi buraya yazabilirsiniz."
+msgstr "İşlem ile ilgili stratejinizi veya teknik analiz notlarınızı buraya yazabilirsiniz."
+
+msgid "Hesabiniz yok mu?"
+msgstr "Hesabınız yok mu?"
+
+msgid "Kayit Olun"
+msgstr "Kayıt Olun"
+
+msgid "Zaten hesabiniz var mi?"
+msgstr "Zaten hesabınız var mı?"
+
+msgid "Giris Yapin"
+msgstr "Giriş Yapın"
+
+msgid "Uye olma tarihi:"
+msgstr "Üye olma tarihi:"
+
+msgid "Profili Duzenle"
+msgstr "Profili Düzenle"
+
+msgid "JPG, PNG, GIF veya WEBP formatinda (maks. boyut sunucu limitlerine gore)"
+msgstr "JPG, PNG, GIF veya WEBP formatında (maks. boyut sunucu limitlerine göre)"
+
+msgid "Yeni Sifre Belirle"
+msgstr "Yeni Şifre Belirle"
+
+msgid "Lutfen guvenli yeni bir sifre girin."
+msgstr "Lütfen güvenli yeni bir şifre girin."
+
+msgid "E-posta adresinizi girin, size sifrenizi sifirlamaniz icin bir baglanti gonderelim."
+msgstr "E-posta adresinizi girin, size şifrenizi sıfırlamanız için bir bağlantı gönderelim."
+
+msgid "Iptal"
+msgstr "İptal"
+
+msgid "Son 7 Kapali Islem — PnL Bar Grafigi"
+msgstr "Son 7 Kapalı İşlem — PnL Bar Grafiği"
+
+msgid "Coin Dagilimi"
+msgstr "Kripto Dağılımı"
+
+msgid "Futures Hesaplayici"
+msgstr "Kaldıraçlı İşlem Hesaplayıcı"
+
+msgid "Pozisyon Yonu"
+msgstr "Pozisyon Yönü"
+
+msgid "Miktar"
+msgstr "Miktar"
+
+msgid "Tahmini PnL"
+msgstr "Tahmini Kâr/Zarar"
+
+msgid "ROE"
+msgstr "Öz Sermaye Getirisi (ROE)"
+
+msgid "Tahmini Likidasyon"
+msgstr "Tahmini Likidasyon"
+
+msgid "AI Teknik Analiz Sablonu Ekle"
+msgstr "Yapay Zeka Teknik Analiz Şablonu Ekle"
